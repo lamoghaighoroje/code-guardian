@@ -287,4 +287,13 @@ assert_jq '.stats.open_prs == null' 'the open-PR count is unknown, not zero'
 run_preflight review
 assert_jq '.error | contains("could not list open PRs")' 'a review pass with a 401 open list is an error, not nothing to do'
 
+# --- the open list fails once (a reset): the one retry answers, no error ----
+new_case open_list_reset_once
+base_config
+fx_err 'api repos/acme/widgets/pulls?state=open&per_page=100' 'Get "https://api.github.com/repos/acme/widgets/pulls?state=open&per_page=100": read: connection reset by peer'
+fx_fail_once 'api repos/acme/widgets/pulls?state=open&per_page=100'
+run_preflight review
+assert_jq '.error == null and .nothing_to_do == true' 'one failed open list is retried, not a gate error'
+assert_jq '[.logs[] | select(contains("one retry"))] | length == 1' 'the retry is logged once'
+
 finish

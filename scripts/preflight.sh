@@ -844,10 +844,18 @@ fi
 
 # ------------------------------------------------------------ open PR set ----
 # an open-PR list is always a JSON array, `[]` included: anything else is no
-# answer, and the API's own error text names the cause
+# answer, and the API's own error text names the cause. One retry after
+# CG_OPEN_RETRY_S (default 5 s) absorbs a transient reset, which otherwise
+# starts a model session that only reruns this pass; nothing one-shot has run
+# yet, so the retry is safe.
 OPEN_FAIL=""
 OPEN_ERR="$(mktemp "${TMPDIR:-/tmp}/cg-open-err.XXXXXX" 2>/dev/null)" || OPEN_ERR=/dev/null
 OPEN_JSON="$(gh api "repos/$REPO/pulls?state=open&per_page=100" 2>"$OPEN_ERR")"
+if ! printf '%s' "$OPEN_JSON" | jq -e 'type == "array"' >/dev/null 2>&1; then
+  log_warn "open-PR list failed, one retry in ${CG_OPEN_RETRY_S:-5}s: $(head -c 200 "$OPEN_ERR" 2>/dev/null | tr '\n' ' ')"
+  sleep "${CG_OPEN_RETRY_S:-5}"
+  OPEN_JSON="$(gh api "repos/$REPO/pulls?state=open&per_page=100" 2>"$OPEN_ERR")"
+fi
 if ! printf '%s' "$OPEN_JSON" | jq -e 'type == "array"' >/dev/null 2>&1; then
   OPEN_WHY="$(head -c 300 "$OPEN_ERR" 2>/dev/null | tr '\n' ' ' | sed 's/ *$//')"
   [ "$OPEN_ERR" = /dev/null ] || rm -f "$OPEN_ERR"

@@ -33,7 +33,8 @@ the `worklist: <path>` line, the due keys, and the pass's `logs` to echo.
   ([logging.md](logging.md) → **The events log**).
 - The gate broke — a crash, a pass over the gate's own 100 s budget (its prompt
   names the last logged step), the platform's two-minute limit, or a preflight
-  that could not decide (no target repo, no answer from the GitHub API) — and
+  that could not decide (no target repo, no answer from the GitHub API after
+  one retry of the open-PR list) — and
   the session starts anyway with the reason in its prompt: run the entry
   command yourself.
 - **One session per error streak.** The first `error` of a gated mode starts
