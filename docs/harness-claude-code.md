@@ -16,8 +16,9 @@ is [logging.md](logging.md) → **Harness adapters**.
 
 - **Subagents** are the harness's own (the Agent tool). The skill fan-out
   ([skills.md](skills.md) → **Invocation & audit log**) launches every skill's
-  subagent in one message with subagent type `review-skill`; the benchmark's
-  reviewer subagents use the default type.
+  subagent in one message with subagent type `review-skill`, which runs on
+  `sonnet` (its `model:` line) so the fan-out does not pay the session's
+  model; the benchmark's reviewer subagents use the default type.
 - **Skills** are invoked with the Skill tool.
 
 ## Adapter
